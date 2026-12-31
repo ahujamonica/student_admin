@@ -15,35 +15,55 @@ router.use((req, res, next) => {
   }
 });
 
+// returns the clean values, or null if something is wrong
+function readStudent(body = {}) {
+  const firstName = body.firstName?.trim();
+  const lastName = body.lastName?.trim();
+  const age = Number(body.age);
+  if (!firstName || !lastName || !Number.isInteger(age) || age < 1 || age > 120)
+    return null;
+  return [firstName, lastName, age];
+}
+
+const invalid = { message: "Enter first name, last name and a valid age" };
+
+async function findStudent(id) {
+  const [rows] = await db.query("SELECT * FROM students WHERE id = ?", [id]);
+  return rows[0];
+}
+
 router.get("/", async (req, res) => {
   const [students] = await db.query("SELECT * FROM students ORDER BY id");
   res.json(students);
 });
 
 router.post("/", async (req, res) => {
-  const { firstName, lastName, age } = req.body || {};
-
-  if (
-    !firstName?.trim() ||
-    !lastName?.trim() ||
-    !Number.isInteger(Number(age)) ||
-    Number(age) < 1 ||
-    Number(age) > 120
-  ) {
-    return res
-      .status(400)
-      .json({ message: "Enter first name, last name and a valid age" });
-  }
+  const values = readStudent(req.body);
+  if (!values) return res.status(400).json(invalid);
 
   const [result] = await db.query(
     "INSERT INTO students (first_name, last_name, age) VALUES (?, ?, ?)",
-    [firstName.trim(), lastName.trim(), Number(age)],
+    values,
   );
-  // read it back so we also get the initials MySQL made
-  const [rows] = await db.query("SELECT * FROM students WHERE id = ?", [
-    result.insertId,
-  ]);
-  res.status(201).json(rows[0]);
+  res.status(201).json(await findStudent(result.insertId));
+});
+
+router.put("/:id", async (req, res) => {
+  const values = readStudent(req.body);
+  if (!values) return res.status(400).json(invalid);
+
+  await db.query(
+    "UPDATE students SET first_name = ?, last_name = ?, age = ? WHERE id = ?",
+    [...values, req.params.id],
+  );
+  const student = await findStudent(req.params.id);
+  if (!student) return res.status(404).json({ message: "Student not found" });
+  res.json(student);
+});
+
+router.delete("/:id", async (req, res) => {
+  await db.query("DELETE FROM students WHERE id = ?", [req.params.id]);
+  res.json({ message: "Student deleted" });
 });
 
 export default router;
