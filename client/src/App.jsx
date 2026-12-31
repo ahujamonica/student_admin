@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AuthPage from "./AuthPage";
+import Dashboard from "./Dashboard";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
@@ -11,10 +12,5 @@ export default function App() {
     setLoggedIn(false);
   }
 
-  return (
-    <div className="box">
-      <h2>Student dashboard</h2>
-      <button onClick={logout}>Log out</button>
-    </div>
-  );
+  return <Dashboard onLogout={logout} />;
 }

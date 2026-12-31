@@ -4,3 +4,9 @@ input, button { padding: 10px; font-size: 14px; }
 button { background: #2563eb; color: white; border: none; cursor: pointer; }
 button.link { background: none; color: #2563eb; }
 .error { color: #c00; margin: 0; }
+.dashboard { max-width: 800px; margin: 30px auto; padding: 0 16px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; background: white; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); }
+.overlay .box { width: 280px; }
