@@ -1,11 +1,13 @@
 import express from "express";
 import cors from "cors";
 import { db } from "./db.js";
+import authRoutes from "./auth.js";
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 
 // check that the server can talk to the database
 app.get("/api/health", async (req, res) => {
