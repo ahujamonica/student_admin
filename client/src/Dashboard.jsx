@@ -93,78 +93,94 @@ export default function Dashboard({ onLogout }) {
     <div className="dashboard">
       <div className="top">
         <h2>Student dashboard</h2>
-        <button onClick={onLogout}>Log out</button>
+        <button className="plain" onClick={onLogout}>
+          Log out
+        </button>
       </div>
-      <div className="top">
-        <input
-          placeholder="Search students"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-        <button onClick={openAdd}>Add student</button>
-      </div>
-      {error && !showPopup && <p className="error">{error}</p>}
 
-      <table>
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>First name</th>
-            <th>Last name</th>
-            <th>Age</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {students.map((s) => (
-            <tr
-              key={s.id}
-              className={selectedId === s.id ? "selected" : ""}
-              onClick={() => setSelectedId(s.id)}
-            >
-              <td>ID{s.serial_no}</td>
-              <td>
-                <span className="avatar">{s.initials}</span>
-                {s.first_name}
-              </td>
-              <td>{s.last_name}</td>
-              <td>{s.age}</td>
-              <td className="actions">
-                {selectedId === s.id && (
-                  <>
-                    <button onClick={() => openEdit(s)}>Edit</button>
-                    <button className="delete" onClick={() => deleteStudent(s)}>
-                      Delete
-                    </button>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {students.length === 0 && <p>No students found!</p>}
-      <div className="pages">
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-          ←
-        </button>
-        <span>
-          Page {Math.min(page, totalPages)} of {totalPages}
-        </span>
-        <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
-          →
-        </button>
-        <form onSubmit={jumpToPage}>
+      <div className="card">
+        <div className="top">
           <input
-            placeholder="Page"
-            value={jump}
-            onChange={(e) => setJump(e.target.value)}
+            className="search"
+            placeholder="Search students"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
-          <button type="submit">Go</button>
-        </form>
+          <button onClick={openAdd}>+ Add student</button>
+        </div>
+        {error && !showPopup && <p className="error">{error}</p>}
+
+        <div className="row head">
+          <span>ID</span>
+          <span></span>
+          <span>First name</span>
+          <span>Last name</span>
+          <span>Age</span>
+          <span></span>
+        </div>
+
+        {students.map((s) => (
+          <div
+            key={s.id}
+            tabIndex={0}
+            className={selectedId === s.id ? "row selected" : "row"}
+            onClick={() => setSelectedId(s.id)}
+            onFocus={() => setSelectedId(s.id)}
+          >
+            <span>{s.serial_no}</span>
+            <span className="avatar">{s.initials}</span>
+            <span>{s.first_name}</span>
+            <span>{s.last_name}</span>
+            <span>{s.age}</span>
+            <span className="actions">
+              {selectedId === s.id && (
+                <>
+                  <button className="plain" onClick={() => openEdit(s)}>
+                    Edit
+                  </button>
+                  <button
+                    className="plain delete"
+                    onClick={() => deleteStudent(s)}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
+            </span>
+          </div>
+        ))}
+        {students.length === 0 && <p>No students found.</p>}
+
+        <div className="pages">
+          <button
+            className="plain"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            ←
+          </button>
+          <span>
+            Page {Math.min(page, totalPages)} of {totalPages}
+          </span>
+          <button
+            className="plain"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            →
+          </button>
+          <form onSubmit={jumpToPage}>
+            <input
+              placeholder="Page"
+              value={jump}
+              onChange={(e) => setJump(e.target.value)}
+            />
+            <button type="submit">Go</button>
+          </form>
+        </div>
       </div>
 
       {showPopup && (

@@ -64,7 +64,11 @@ router.post("/", async (req, res) => {
   const [result] = await db.query(
     "INSERT INTO students (first_name, last_name, age) VALUES (?, ?, ?)",
     values,
-  );
+    );
+      await db.query(
+        "UPDATE students SET student_code = CONCAT('ID', id) WHERE id = ?",
+        [result.insertId],
+      );
   res.status(201).json(await findStudent(result.insertId));
 });
 
