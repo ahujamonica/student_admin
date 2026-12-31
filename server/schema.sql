@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS students (
   first_name VARCHAR(50) NOT NULL,
   last_name VARCHAR(50) NOT NULL,
   age INT NOT NULL,
-  -- MySQL fills this itself: Monica Ahuja -> MA
   initials VARCHAR(2) AS (UPPER(CONCAT(LEFT(first_name, 1), LEFT(last_name, 1)))) STORED
 );
 
