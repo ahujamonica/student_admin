@@ -10,12 +10,34 @@ export default function Dashboard({ onLogout }) {
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [jump, setJump] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    api("/students")
-      .then(setStudents)
+    let ignore = false; // skips old replies while you're still typing
+    api(`/students?page=${page}&search=${encodeURIComponent(search)}`)
+      .then((data) => {
+        if (ignore) return;
+        setStudents(data.students);
+        setTotalPages(data.totalPages);
+        setPage(data.page);
+        setSelectedId(null);
+      })
       .catch((err) => setError(err.message));
-  }, []);
+    return () => {
+      ignore = true;
+    };
+  }, [page, search, refresh]);
+
+  function jumpToPage(e) {
+    e.preventDefault();
+    const number = parseInt(jump);
+    if (number) setPage(Math.min(Math.max(number, 1), totalPages));
+    setJump("");
+  }
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -44,12 +66,13 @@ export default function Dashboard({ onLogout }) {
     e.preventDefault(); // no page reload
     try {
       if (editingId) {
-        const updated = await api(`/students/${editingId}`, "PUT", form);
-        setStudents(students.map((s) => (s.id === editingId ? updated : s)));
+        await api(`/students/${editingId}`, "PUT", form);
       } else {
-        const added = await api("/students", "POST", form);
-        setStudents([...students, added]);
+        await api("/students", "POST", form);
+        setSearch("");
+        setPage(100000); // the server turns this into the last page
       }
+      setRefresh((n) => n + 1);
       closePopup();
     } catch (err) {
       setError(err.message);
@@ -60,7 +83,7 @@ export default function Dashboard({ onLogout }) {
     if (!window.confirm(`Delete ${s.first_name} ${s.last_name}?`)) return;
     try {
       await api(`/students/${s.id}`, "DELETE");
-      setStudents(students.filter((item) => item.id !== s.id));
+      setRefresh((n) => n + 1);
     } catch (err) {
       setError(err.message);
     }
@@ -72,7 +95,17 @@ export default function Dashboard({ onLogout }) {
         <h2>Student dashboard</h2>
         <button onClick={onLogout}>Log out</button>
       </div>
-      <button onClick={openAdd}>Add student</button>
+      <div className="top">
+        <input
+          placeholder="Search students"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        />
+        <button onClick={openAdd}>Add student</button>
+      </div>
       {error && !showPopup && <p className="error">{error}</p>}
 
       <table>
@@ -86,13 +119,13 @@ export default function Dashboard({ onLogout }) {
           </tr>
         </thead>
         <tbody>
-          {students.map((s, index) => (
+          {students.map((s) => (
             <tr
               key={s.id}
               className={selectedId === s.id ? "selected" : ""}
               onClick={() => setSelectedId(s.id)}
             >
-              <td>ID{index + 1}</td>
+              <td>ID{s.serial_no}</td>
               <td>
                 <span className="avatar">{s.initials}</span>
                 {s.first_name}
@@ -113,7 +146,26 @@ export default function Dashboard({ onLogout }) {
           ))}
         </tbody>
       </table>
-      {students.length === 0 && <p>No students yet.</p>}
+      {students.length === 0 && <p>No students found!</p>}
+      <div className="pages">
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          ←
+        </button>
+        <span>
+          Page {Math.min(page, totalPages)} of {totalPages}
+        </span>
+        <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+          →
+        </button>
+        <form onSubmit={jumpToPage}>
+          <input
+            placeholder="Page"
+            value={jump}
+            onChange={(e) => setJump(e.target.value)}
+          />
+          <button type="submit">Go</button>
+        </form>
+      </div>
 
       {showPopup && (
         <div className="overlay">
