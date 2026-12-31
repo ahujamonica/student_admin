@@ -32,9 +32,29 @@ async function findStudent(id) {
   return rows[0];
 }
 
+const PER_PAGE = 8;
+
 router.get("/", async (req, res) => {
-  const [students] = await db.query("SELECT * FROM students ORDER BY id");
-  res.json(students);
+  const search = `%${String(req.query.search || "").trim()}%`;
+  const where = "WHERE CONCAT(first_name, ' ', last_name) LIKE ?";
+
+  const [[{ total }]] = await db.query(
+    `SELECT COUNT(*) AS total FROM students ${where}`,
+    [search],
+  );
+  const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(Math.max(1, parseInt(req.query.page) || 1), totalPages);
+
+  // serial_no is the position in the full list, so it stays the same while searching
+  const [students] = await db.query(
+    `SELECT * FROM (
+       SELECT *, ROW_NUMBER() OVER (ORDER BY id) AS serial_no FROM students
+     ) AS numbered
+     ${where} ORDER BY id LIMIT ? OFFSET ?`,
+    [search, PER_PAGE, (page - 1) * PER_PAGE],
+  );
+
+  res.json({ students, page, totalPages });
 });
 
 router.post("/", async (req, res) => {
