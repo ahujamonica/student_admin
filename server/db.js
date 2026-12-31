@@ -9,7 +9,6 @@ export const db = mysql.createPool({
   database: process.env.DB_NAME,
   // only needed for the online database later
   ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2" } : undefined,
-  ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2" } : undefined,
   // lets local MySQL 8 verify the password without SSL
   allowPublicKeyRetrieval: process.env.DB_SSL !== "true",
 });
