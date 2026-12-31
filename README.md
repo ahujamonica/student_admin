@@ -3,6 +3,12 @@
 A small dashboard where an admin can log in and manage students.
 Built as my internship trial project.
 
+## Live demo
+- App: [Vercel](https://student-admin-zeta.vercel.app/)
+- Backend check: [Render](https://student-admin-7jve.onrender.com/api/health)
+
+Note: the backend is on a free plan, so the first request can take a minute.
+
 ## What it does
 - Sign up and log in
 - Add, edit and delete students
